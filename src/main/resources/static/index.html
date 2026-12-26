@@ -3,721 +3,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hotel Desk — Booking Dashboard</title>
+<title>The Grand Stay — Hotel Booking Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --navy:#12253B;
-    --navy-panel:#17304C;
-    --navy-line:#2B4A6B;
-    --gold:#D4A24C;
-    --gold-dim:#8A6B34;
-    --cream:#F3EEE2;
-    --ink:#1E1B14;
-    --muted:#9BB0C4;
-    --success:#4E9A6B;
-    --danger:#B5533E;
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  body{
-    background:var(--navy);
-    color:var(--cream);
-    font-family:'Inter',sans-serif;
-    -webkit-font-smoothing:antialiased;
-    min-height:100vh;
-  }
-  .wrap{max-width:1100px; margin:0 auto; padding:32px 20px 70px;}
-
-  header{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-end;
-    flex-wrap:wrap;
-    gap:14px;
-    margin-bottom:8px;
-    padding-bottom:20px;
-    border-bottom:1px solid var(--navy-line);
-  }
-  .brand-eyebrow{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:11px;
-    letter-spacing:0.18em;
-    color:var(--gold);
-    margin-bottom:6px;
-  }
-  h1{
-    font-family:'Space Grotesk',sans-serif;
-    font-weight:700;
-    font-size:30px;
-  }
-  .api-status{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    font-family:'IBM Plex Mono',monospace;
-    font-size:12px;
-    color:var(--muted);
-  }
-  .dot{width:8px; height:8px; border-radius:50%; background:var(--muted);}
-  .dot.online{background:var(--success); box-shadow:0 0 0 4px rgba(78,154,107,0.2);}
-  .dot.offline{background:var(--danger); box-shadow:0 0 0 4px rgba(181,83,62,0.2);}
-
-  .banner{
-    display:none;
-    background:rgba(181,83,62,0.15);
-    border:1px solid var(--danger);
-    color:#F0B5A6;
-    padding:14px 16px;
-    border-radius:4px;
-    font-size:13px;
-    margin:18px 0;
-    line-height:1.6;
-  }
-  .banner.show{display:block;}
-  .banner code{
-    background:rgba(0,0,0,0.25);
-    padding:2px 6px;
-    border-radius:3px;
-    font-family:'IBM Plex Mono',monospace;
-  }
-
-  /* tabs */
-  .tabs{
-    display:flex;
-    gap:4px;
-    margin:24px 0 22px;
-    border-bottom:1px solid var(--navy-line);
-  }
-  .tab-btn{
-    background:none;
-    border:none;
-    color:var(--muted);
-    font-family:'IBM Plex Mono',monospace;
-    font-size:13px;
-    letter-spacing:0.04em;
-    padding:11px 18px;
-    cursor:pointer;
-    border-bottom:2px solid transparent;
-  }
-  .tab-btn.active{color:var(--gold); border-bottom-color:var(--gold);}
-  .tab-panel{display:none;}
-  .tab-panel.active{display:block;}
-
-  /* layout: form + list */
-  .grid{display:grid; grid-template-columns:320px 1fr; gap:22px;}
-  @media (max-width:820px){ .grid{grid-template-columns:1fr;} }
-
-  .panel{
-    background:var(--navy-panel);
-    border:1px solid var(--navy-line);
-    border-radius:6px;
-    padding:20px;
-  }
-  .panel h2{
-    font-family:'Space Grotesk',sans-serif;
-    font-size:16px;
-    margin-bottom:16px;
-  }
-  .field{margin-bottom:13px;}
-  .field label{
-    display:block;
-    font-family:'IBM Plex Mono',monospace;
-    font-size:10px;
-    letter-spacing:0.06em;
-    text-transform:uppercase;
-    color:var(--muted);
-    margin-bottom:5px;
-  }
-  .field input, .field select{
-    width:100%;
-    padding:10px 11px;
-    border-radius:3px;
-    border:1px solid var(--navy-line);
-    background:var(--navy);
-    color:var(--cream);
-    font-family:'Inter',sans-serif;
-    font-size:14px;
-  }
-  .row-2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
-
-  .btn{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:12px;
-    letter-spacing:0.04em;
-    padding:11px 16px;
-    border-radius:3px;
-    border:none;
-    cursor:pointer;
-    width:100%;
-    font-weight:600;
-  }
-  .btn-primary{background:var(--gold); color:var(--ink);}
-  .btn-primary:hover{background:#e0b158;}
-  .btn-primary:disabled{opacity:0.5; cursor:not-allowed;}
-
-  .list{display:flex; flex-direction:column; gap:12px;}
-
-  /* room / guest cards */
-  .item-card{
-    background:var(--navy-panel);
-    border:1px solid var(--navy-line);
-    border-radius:5px;
-    padding:16px 18px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:12px;
-    flex-wrap:wrap;
-  }
-  .item-card .info h3{
-    font-family:'Space Grotesk',sans-serif;
-    font-size:16px;
-    margin-bottom:4px;
-  }
-  .item-card .info p{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:12px;
-    color:var(--muted);
-  }
-  .badge{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:10px;
-    letter-spacing:0.05em;
-    padding:4px 10px;
-    border-radius:20px;
-    background:rgba(212,162,76,0.15);
-    color:var(--gold);
-    white-space:nowrap;
-  }
-  .badge.available{background:rgba(78,154,107,0.15); color:var(--success);}
-  .badge.unavailable{background:rgba(181,83,62,0.15); color:#E39786;}
-
-  /* booking ticket */
-  .ticket{
-    background:var(--navy-panel);
-    border:1px solid var(--navy-line);
-    border-radius:6px;
-    display:flex;
-    overflow:hidden;
-  }
-  .ticket .stub{
-    background:var(--navy);
-    padding:16px;
-    width:110px;
-    flex-shrink:0;
-    border-right:2px dashed var(--navy-line);
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-    text-align:center;
-  }
-  .ticket .stub .code{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:11px;
-    color:var(--gold);
-    letter-spacing:0.05em;
-  }
-  .ticket .body{padding:16px 18px; flex:1;}
-  .ticket .body .top-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    flex-wrap:wrap;
-    gap:8px;
-    margin-bottom:10px;
-  }
-  .ticket .body h3{
-    font-family:'Space Grotesk',sans-serif;
-    font-size:16px;
-  }
-  .ticket .body .dates{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:12px;
-    color:var(--muted);
-    display:flex;
-    gap:16px;
-    flex-wrap:wrap;
-    margin-bottom:10px;
-  }
-  .ticket .body .amount{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:15px;
-    font-weight:600;
-    color:var(--gold);
-  }
-  .status-pill{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:10px;
-    letter-spacing:0.05em;
-    padding:4px 10px;
-    border-radius:20px;
-  }
-  .status-CONFIRMED{background:rgba(212,162,76,0.15); color:var(--gold);}
-  .status-CHECKED_IN{background:rgba(78,154,107,0.15); color:var(--success);}
-  .status-CHECKED_OUT{background:rgba(155,176,196,0.15); color:var(--muted);}
-  .status-CANCELLED{background:rgba(181,83,62,0.15); color:#E39786;}
-
-  .ticket-actions{
-    display:flex;
-    gap:8px;
-    margin-top:12px;
-    flex-wrap:wrap;
-  }
-  .mini-btn{
-    font-family:'IBM Plex Mono',monospace;
-    font-size:11px;
-    padding:7px 12px;
-    border-radius:3px;
-    border:1px solid var(--navy-line);
-    background:transparent;
-    color:var(--cream);
-    cursor:pointer;
-  }
-  .mini-btn:hover{border-color:var(--gold); color:var(--gold);}
-  .mini-btn.danger:hover{border-color:var(--danger); color:#E39786;}
-
-  .empty{
-    text-align:center;
-    padding:50px 20px;
-    color:var(--muted);
-    font-family:'IBM Plex Mono',monospace;
-    font-size:13px;
-  }
-
-  .toast{
-    position:fixed;
-    bottom:20px;
-    left:50%;
-    transform:translateX(-50%) translateY(20px);
-    background:var(--navy-panel);
-    border:1px solid var(--navy-line);
-    color:var(--cream);
-    padding:12px 20px;
-    border-radius:6px;
-    font-size:13px;
-    opacity:0;
-    transition:all 0.25s;
-    pointer-events:none;
-    z-index:100;
-    max-width:90vw;
-  }
-  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
-  .toast.error{border-color:var(--danger); color:#E39786;}
-  .toast.success{border-color:var(--success); color:#9FD4B4;}
-
-  footer{
-    text-align:center;
-    color:var(--muted);
-    font-family:'IBM Plex Mono',monospace;
-    font-size:11px;
-    margin-top:50px;
-  }
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#17202b;--muted:#687386;--gold:#c99a3c;--gold2:#e8c877;--teal:#0f766e;--bg:#f6f3ec;--card:#fff;--line:#e8e0cf;--ok:#15803d;--bad:#b91c1c}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.hero{position:relative;color:#fff;padding:54px 24px 92px;background:linear-gradient(115deg,rgba(10,25,47,.92),rgba(15,60,70,.78) 55%,rgba(120,83,20,.65)),url('https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=80') center/cover}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.14em;font-size:13px}
+.logo-badge{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#231a05;font-family:'Playfair Display',serif;font-size:22px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:#facc15}.dot.on{background:#4ade80;box-shadow:0 0 0 5px rgba(74,222,128,.25)}
+h1{font-family:'Playfair Display',serif;font-size:clamp(38px,6vw,64px);line-height:1.05;margin:44px 0 14px;max-width:720px}
+h1 em{color:var(--gold2);font-style:normal}
+.sub{font-size:17px;line-height:1.6;color:#e7edf5;max-width:620px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:-58px auto 28px;position:relative;z-index:2}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 40px rgba(30,35,50,.12)}
+.stat b{font-size:30px;display:block}.stat span{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.stat i{display:block;width:38px;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--teal));margin-bottom:12px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 22px}
+.tab{border:1px solid var(--line);background:#fff;padding:11px 22px;border-radius:999px;font-weight:700;cursor:pointer;color:var(--muted)}
+.tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.toolbar input,.toolbar select{flex:1;min-width:180px}
+input,select{width:100%;padding:12px 14px;border:1px solid #d8d2c2;border-radius:12px;background:#fff;font:inherit;color:var(--ink)}
+input:focus,select:focus{outline:2px solid rgba(201,154,60,.45);border-color:var(--gold)}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:22px;align-items:start;padding-bottom:70px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 30px rgba(30,35,50,.07);position:sticky;top:20px}
+.panel h2{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:6px}.panel p{color:var(--muted);font-size:14px;margin-bottom:18px}
+label{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.btn{width:100%;margin-top:20px;border:0;cursor:pointer;padding:14px;border-radius:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#b98a2e,var(--gold) 45%,#0f766e);box-shadow:0 10px 22px rgba(15,118,110,.25);transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.room{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 12px 28px rgba(30,35,50,.08);transition:.25s}
+.room:hover{transform:translateY(-5px);box-shadow:0 22px 42px rgba(30,35,50,.16)}
+.room-img{height:150px;position:relative;background-size:cover;background-position:center}
+.room-img:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.45))}
+.badge{position:absolute;z-index:2;top:14px;right:14px;padding:6px 11px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.08em;background:#dcfce7;color:var(--ok)}
+.badge.off{background:#fee2e2;color:var(--bad)}
+.room-no{position:absolute;z-index:2;left:16px;bottom:12px;color:#fff;font-family:'Playfair Display',serif;font-size:26px;font-weight:700}
+.room-body{padding:18px}.room-body h3{font-size:17px;margin-bottom:6px}.meta{color:var(--muted);font-size:14px;line-height:1.6}
+.price{margin-top:14px;display:flex;justify-content:space-between;align-items:center}.price b{font-size:22px}.price span{color:var(--muted);font-size:13px}
+.book-btn{border:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer}.book-btn:hover{background:var(--teal)}
+.list{display:grid;gap:14px}.item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:0 8px 20px rgba(30,35,50,.06)}
+.item h3{margin-bottom:5px}.empty{background:#fff;border:1.5px dashed #cfc6ad;border-radius:18px;padding:42px;text-align:center;color:var(--muted)}
+.hidden{display:none!important}
+.toast{position:fixed;right:22px;bottom:22px;z-index:9;background:var(--ink);color:#fff;padding:15px 20px;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.3);opacity:0;transform:translateY(12px);transition:.3s;max-width:360px}
+.toast.show{opacity:1;transform:none}
+footer{text-align:center;color:var(--muted);padding:0 20px 42px;font-size:13px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.panel{position:static}}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.hero{padding-top:34px}}
 </style>
 </head>
 <body>
+<header class="hero"><div class="wrap">
+<div class="top"><div class="logo"><div class="logo-badge">G</div>THE GRAND STAY</div><div class="pill"><span class="dot" id="dot"></span><span id="apiStatus">Connecting to API…</span></div></div>
+<h1>Stay somewhere <em>beautiful.</em><br>Book in moments.</h1>
+<p class="sub">A warm welcome awaits. Browse our rooms, meet our guests and manage every booking from one elegant front-desk dashboard.</p>
+</div></header>
+<main class="wrap">
+<section class="stats">
+<div class="stat"><i></i><b id="stRooms">–</b><span>Total rooms</span></div>
+<div class="stat"><i></i><b id="stAvail">–</b><span>Available now</span></div>
+<div class="stat"><i></i><b id="stGuests">–</b><span>Guests</span></div>
+<div class="stat"><i></i><b id="stBookings">–</b><span>Bookings</span></div>
+</section>
+<nav class="tabs">
+<button class="tab active" data-tab="rooms">Rooms</button>
+<button class="tab" data-tab="guests">Guests</button>
+<button class="tab" data-tab="bookings">Bookings</button>
+</nav>
 
-<div class="wrap">
-  <header>
-    <div>
-      <div class="brand-eyebrow">FRONT DESK CONSOLE</div>
-      <h1>Hotel Booking Dashboard</h1>
-    </div>
-    <div class="api-status">
-      <span class="dot" id="statusDot"></span>
-      <span id="statusText">Checking API...</span>
-    </div>
-  </header>
+<section id="tab-rooms">
+<div class="toolbar"><input id="search" placeholder="Search room number or type…"><select id="filterType"><option value="">All room types</option><option>SINGLE</option><option>DOUBLE</option><option>DELUXE</option><option>SUITE</option></select><select id="filterAvail"><option value="">Any availability</option><option value="true">Available</option><option value="false">Unavailable</option></select></div>
+<div class="layout">
+<form class="panel" id="roomForm"><h2>Add a room</h2><p>Welcome a new room to the property.</p>
+<label>Room number</label><input id="roomNumber" required placeholder="e.g. 204">
+<label>Room type</label><select id="roomType"><option>SINGLE</option><option>DOUBLE</option><option selected>DELUXE</option><option>SUITE</option></select>
+<label>Price / night (₹)</label><input id="price" type="number" min="1" required placeholder="3500">
+<label>Capacity</label><input id="capacity" type="number" min="1" required placeholder="2">
+<button class="btn">+ Add Room</button></form>
+<div class="grid" id="roomGrid"><div class="empty">Loading rooms…</div></div>
+</div></section>
 
-  <div class="banner" id="errorBanner">
-    Could not reach the API at <code id="apiUrlDisplay"></code>.<br>
-    Make sure your Spring Boot backend is running (in IntelliJ, hit the green ▶ Run button),
-    and that you've added the <code>WebConfig.java</code> CORS file — otherwise the browser will block these requests.
-  </div>
+<section id="tab-guests" class="hidden"><div class="layout">
+<form class="panel" id="guestForm"><h2>Add a guest</h2><p>Register a guest for future stays.</p>
+<label>Full name</label><input id="guestName" required placeholder="Guest name">
+<label>Email</label><input id="guestEmail" type="email" required placeholder="guest@example.com">
+<label>Phone</label><input id="guestPhone" required placeholder="+91 …">
+<button class="btn">+ Add Guest</button></form>
+<div class="list" id="guestList"></div></div></section>
 
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="rooms">ROOMS</button>
-    <button class="tab-btn" data-tab="guests">GUESTS</button>
-    <button class="tab-btn" data-tab="bookings">BOOKINGS</button>
-  </div>
-
-  <!-- ROOMS -->
-  <div class="tab-panel active" id="tab-rooms">
-    <div class="grid">
-      <div class="panel">
-        <h2>Add Room</h2>
-        <div class="field">
-          <label>Room Number</label>
-          <input type="text" id="roomNumber" placeholder="e.g. 204">
-        </div>
-        <div class="field">
-          <label>Room Type</label>
-          <select id="roomType">
-            <option>SINGLE</option>
-            <option>DOUBLE</option>
-            <option selected>DELUXE</option>
-            <option>SUITE</option>
-          </select>
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label>Price / Night</label>
-            <input type="number" id="roomPrice" placeholder="3500">
-          </div>
-          <div class="field">
-            <label>Capacity</label>
-            <input type="number" id="roomCapacity" placeholder="2">
-          </div>
-        </div>
-        <button class="btn btn-primary" id="addRoomBtn">+ ADD ROOM</button>
-      </div>
-      <div>
-        <div class="list" id="roomsList"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GUESTS -->
-  <div class="tab-panel" id="tab-guests">
-    <div class="grid">
-      <div class="panel">
-        <h2>Add Guest</h2>
-        <div class="field">
-          <label>Full Name</label>
-          <input type="text" id="guestName" placeholder="e.g. Priya Sharma">
-        </div>
-        <div class="field">
-          <label>Email</label>
-          <input type="email" id="guestEmail" placeholder="priya@example.com">
-        </div>
-        <div class="field">
-          <label>Phone</label>
-          <input type="text" id="guestPhone" placeholder="9876543210">
-        </div>
-        <button class="btn btn-primary" id="addGuestBtn">+ ADD GUEST</button>
-      </div>
-      <div>
-        <div class="list" id="guestsList"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- BOOKINGS -->
-  <div class="tab-panel" id="tab-bookings">
-    <div class="grid">
-      <div class="panel">
-        <h2>New Booking</h2>
-        <div class="field">
-          <label>Room</label>
-          <select id="bookingRoom"></select>
-        </div>
-        <div class="field">
-          <label>Guest</label>
-          <select id="bookingGuest"></select>
-        </div>
-        <div class="row-2">
-          <div class="field">
-            <label>Check-in</label>
-            <input type="date" id="checkInDate">
-          </div>
-          <div class="field">
-            <label>Check-out</label>
-            <input type="date" id="checkOutDate">
-          </div>
-        </div>
-        <div class="field">
-          <label># of Guests</label>
-          <input type="number" id="numberOfGuests" value="1" min="1">
-        </div>
-        <button class="btn btn-primary" id="addBookingBtn">+ CREATE BOOKING</button>
-      </div>
-      <div>
-        <div class="list" id="bookingsList"></div>
-      </div>
-    </div>
-  </div>
-
-  <footer>HOTEL DESK — CONNECTED TO SPRING BOOT API — HTML · CSS · JS</footer>
-</div>
-
+<section id="tab-bookings" class="hidden"><div class="layout">
+<form class="panel" id="bookingForm"><h2>New booking</h2><p>Reserve a room for a guest.</p>
+<label>Room</label><select id="bookingRoom" required></select>
+<label>Guest</label><select id="bookingGuest" required></select>
+<label>Check-in</label><input id="checkIn" type="date" required>
+<label>Check-out</label><input id="checkOut" type="date" required>
+<label>Number of guests</label><input id="numGuests" type="number" min="1" value="1" required>
+<button class="btn">Create Booking</button></form>
+<div class="list" id="bookingList"></div></div></section>
+</main>
+<footer>The Grand Stay · Connected to Spring Boot API · HTML · CSS · JS</footer>
 <div class="toast" id="toast"></div>
-
 <script>
-  // ===== Change this if your backend runs on a different port =====
-  const API_BASE = "/api";
-
-  let rooms = [];
-  let guests = [];
-  let bookings = [];
-
-  // ---------- helpers ----------
-  function showToast(message, type){
-    const toast = document.getElementById("toast");
-    toast.textContent = message;
-    toast.className = "toast show" + (type ? " " + type : "");
-    setTimeout(()=> toast.classList.remove("show"), 3200);
-  }
-
-  function escapeHtml(str){
-    const div = document.createElement("div");
-    div.textContent = str == null ? "" : String(str);
-    return div.innerHTML;
-  }
-
-  async function api(path, options = {}){
-    const res = await fetch(API_BASE + path, {
-      headers: { "Content-Type": "application/json" },
-      ...options
-    });
-    let data = null;
-    try { data = await res.json(); } catch(e) { /* no body */ }
-    if(!res.ok){
-      const message = (data && (data.message || JSON.stringify(data.errors))) || `Request failed (${res.status})`;
-      throw new Error(message);
-    }
-    return data;
-  }
-
-  // ---------- API status check ----------
-  async function checkApiStatus(){
-    const dot = document.getElementById("statusDot");
-    const text = document.getElementById("statusText");
-    const banner = document.getElementById("errorBanner");
-    document.getElementById("apiUrlDisplay").textContent = API_BASE;
-    try {
-      await fetch(API_BASE + "/rooms");
-      dot.className = "dot online";
-      text.textContent = "API connected — " + API_BASE;
-      banner.classList.remove("show");
-      return true;
-    } catch(e){
-      dot.className = "dot offline";
-      text.textContent = "API unreachable";
-      banner.classList.add("show");
-      return false;
-    }
-  }
-
-  // ---------- tabs ----------
-  document.querySelectorAll(".tab-btn").forEach(btn=>{
-    btn.addEventListener("click", ()=>{
-      document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-    });
-  });
-
-  // ---------- ROOMS ----------
-  async function loadRooms(){
-    const listEl = document.getElementById("roomsList");
-    try {
-      rooms = await api("/rooms");
-      if(rooms.length === 0){
-        listEl.innerHTML = `<div class="empty">No rooms yet. Add your first room using the form.</div>`;
-      } else {
-        listEl.innerHTML = rooms.map(r => `
-          <div class="item-card">
-            <div class="info">
-              <h3>Room ${escapeHtml(r.roomNumber)} — ${escapeHtml(r.roomType)}</h3>
-              <p>₹${Number(r.pricePerNight).toLocaleString("en-IN")} / night · Capacity ${r.capacity}</p>
-            </div>
-            <span class="badge ${r.available ? "available" : "unavailable"}">${r.available ? "AVAILABLE" : "UNAVAILABLE"}</span>
-          </div>
-        `).join("");
-      }
-      populateRoomDropdown();
-    } catch(e){
-      listEl.innerHTML = `<div class="empty">Couldn't load rooms — check the API connection above.</div>`;
-    }
-  }
-
-  document.getElementById("addRoomBtn").addEventListener("click", async ()=>{
-    const roomNumber = document.getElementById("roomNumber").value.trim();
-    const roomType = document.getElementById("roomType").value;
-    const pricePerNight = parseFloat(document.getElementById("roomPrice").value);
-    const capacity = parseInt(document.getElementById("roomCapacity").value);
-
-    if(!roomNumber || !pricePerNight || !capacity){
-      showToast("Please fill in all room fields", "error");
-      return;
-    }
-
-    try {
-      await api("/rooms", {
-        method: "POST",
-        body: JSON.stringify({ roomNumber, roomType, pricePerNight, capacity, available: true })
-      });
-      showToast("Room added successfully", "success");
-      document.getElementById("roomNumber").value = "";
-      document.getElementById("roomPrice").value = "";
-      document.getElementById("roomCapacity").value = "";
-      loadRooms();
-    } catch(e){
-      showToast(e.message, "error");
-    }
-  });
-
-  // ---------- GUESTS ----------
-  async function loadGuests(){
-    const listEl = document.getElementById("guestsList");
-    try {
-      guests = await api("/guests");
-      if(guests.length === 0){
-        listEl.innerHTML = `<div class="empty">No guests yet. Add your first guest using the form.</div>`;
-      } else {
-        listEl.innerHTML = guests.map(g => `
-          <div class="item-card">
-            <div class="info">
-              <h3>${escapeHtml(g.name)}</h3>
-              <p>${escapeHtml(g.email)} · ${escapeHtml(g.phone)}</p>
-            </div>
-            <span class="badge">ID ${g.id}</span>
-          </div>
-        `).join("");
-      }
-      populateGuestDropdown();
-    } catch(e){
-      listEl.innerHTML = `<div class="empty">Couldn't load guests — check the API connection above.</div>`;
-    }
-  }
-
-  document.getElementById("addGuestBtn").addEventListener("click", async ()=>{
-    const name = document.getElementById("guestName").value.trim();
-    const email = document.getElementById("guestEmail").value.trim();
-    const phone = document.getElementById("guestPhone").value.trim();
-
-    if(!name || !email || !phone){
-      showToast("Please fill in all guest fields", "error");
-      return;
-    }
-
-    try {
-      await api("/guests", { method: "POST", body: JSON.stringify({ name, email, phone }) });
-      showToast("Guest added successfully", "success");
-      document.getElementById("guestName").value = "";
-      document.getElementById("guestEmail").value = "";
-      document.getElementById("guestPhone").value = "";
-      loadGuests();
-    } catch(e){
-      showToast(e.message, "error");
-    }
-  });
-
-  // ---------- BOOKINGS ----------
-  function populateRoomDropdown(){
-    const sel = document.getElementById("bookingRoom");
-    sel.innerHTML = rooms.map(r => `<option value="${r.id}">Room ${escapeHtml(r.roomNumber)} — ${escapeHtml(r.roomType)} (₹${r.pricePerNight}/night)</option>`).join("")
-      || `<option value="">No rooms available</option>`;
-  }
-
-  function populateGuestDropdown(){
-    const sel = document.getElementById("bookingGuest");
-    sel.innerHTML = guests.map(g => `<option value="${g.id}">${escapeHtml(g.name)} (${escapeHtml(g.email)})</option>`).join("")
-      || `<option value="">No guests available</option>`;
-  }
-
-  async function loadBookings(){
-    const listEl = document.getElementById("bookingsList");
-    try {
-      bookings = await api("/bookings");
-      if(bookings.length === 0){
-        listEl.innerHTML = `<div class="empty">No bookings yet. Create one using the form.</div>`;
-      } else {
-        const sorted = [...bookings].sort((a,b)=> b.id - a.id);
-        listEl.innerHTML = sorted.map(b => `
-          <div class="ticket">
-            <div class="stub">
-              <div class="code">#${String(b.id).padStart(4,"0")}</div>
-            </div>
-            <div class="body">
-              <div class="top-row">
-                <h3>${escapeHtml(b.room?.roomNumber || "—")} · ${escapeHtml(b.guest?.name || "—")}</h3>
-                <span class="status-pill status-${b.status}">${escapeHtml(b.status)}</span>
-              </div>
-              <div class="dates">
-                <span>IN: ${escapeHtml(b.checkInDate)}</span>
-                <span>OUT: ${escapeHtml(b.checkOutDate)}</span>
-                <span>${b.numberOfGuests} guest(s)</span>
-              </div>
-              <div class="amount">₹${Number(b.totalAmount).toLocaleString("en-IN")}</div>
-              <div class="ticket-actions">
-                ${b.status === "CONFIRMED" ? `<button class="mini-btn" data-action="checkin" data-id="${b.id}">Check In</button>` : ""}
-                ${b.status === "CHECKED_IN" ? `<button class="mini-btn" data-action="checkout" data-id="${b.id}">Check Out</button>` : ""}
-                ${(b.status === "CONFIRMED" || b.status === "CHECKED_IN") ? `<button class="mini-btn danger" data-action="cancel" data-id="${b.id}">Cancel</button>` : ""}
-                <button class="mini-btn danger" data-action="delete" data-id="${b.id}">Delete</button>
-              </div>
-            </div>
-          </div>
-        `).join("");
-      }
-      attachBookingActions();
-    } catch(e){
-      listEl.innerHTML = `<div class="empty">Couldn't load bookings — check the API connection above.</div>`;
-    }
-  }
-
-  function attachBookingActions(){
-    document.querySelectorAll("[data-action]").forEach(btn=>{
-      btn.addEventListener("click", async ()=>{
-        const id = btn.dataset.id;
-        const action = btn.dataset.action;
-        try {
-          if(action === "checkin") await api(`/bookings/${id}/checkin`, { method: "PUT" });
-          if(action === "checkout") await api(`/bookings/${id}/checkout`, { method: "PUT" });
-          if(action === "cancel") await api(`/bookings/${id}/cancel`, { method: "PUT" });
-          if(action === "delete"){
-            if(!confirm("Delete this booking record?")) return;
-            await api(`/bookings/${id}`, { method: "DELETE" });
-          }
-          showToast("Booking updated", "success");
-          loadBookings();
-        } catch(e){
-          showToast(e.message, "error");
-        }
-      });
-    });
-  }
-
-  document.getElementById("addBookingBtn").addEventListener("click", async ()=>{
-    const roomId = parseInt(document.getElementById("bookingRoom").value);
-    const guestId = parseInt(document.getElementById("bookingGuest").value);
-    const checkInDate = document.getElementById("checkInDate").value;
-    const checkOutDate = document.getElementById("checkOutDate").value;
-    const numberOfGuests = parseInt(document.getElementById("numberOfGuests").value);
-
-    if(!roomId || !guestId || !checkInDate || !checkOutDate){
-      showToast("Please fill in all booking fields", "error");
-      return;
-    }
-
-    try {
-      await api("/bookings", {
-        method: "POST",
-        body: JSON.stringify({ roomId, guestId, checkInDate, checkOutDate, numberOfGuests })
-      });
-      showToast("Booking created — room reserved", "success");
-      document.getElementById("checkInDate").value = "";
-      document.getElementById("checkOutDate").value = "";
-      loadBookings();
-      loadRooms();
-    } catch(e){
-      showToast(e.message, "error");
-    }
-  });
-
-  // ---------- init ----------
-  async function init(){
-    const online = await checkApiStatus();
-    if(online){
-      await loadRooms();
-      await loadGuests();
-      await loadBookings();
-    }
-  }
-  init();
+const API_BASE="/api";
+let rooms=[],guests=[],bookings=[];
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const imgs={SINGLE:"https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80",DOUBLE:"https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80",DELUXE:"https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80",SUITE:"https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80"};
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3400)}
+async function api(path,opts={}){const r=await fetch(API_BASE+path,{headers:{"Content-Type":"application/json"},...opts});if(!r.ok){let m="Request failed ("+r.status+")";try{const j=await r.json();m=j.message||j.error||m}catch(e){}throw new Error(m)}return r.status===204?null:r.json()}
+function stats(){$("stRooms").textContent=rooms.length;$("stAvail").textContent=rooms.filter(r=>r.available).length;$("stGuests").textContent=guests.length;$("stBookings").textContent=bookings.length}
+function renderRooms(){const q=$("search").value.toLowerCase(),t=$("filterType").value,a=$("filterAvail").value;
+const list=rooms.filter(r=>(!q||String(r.roomNumber).toLowerCase().includes(q)||String(r.roomType).toLowerCase().includes(q))&&(!t||r.roomType===t)&&(!a||String(r.available)===a));
+$("roomGrid").innerHTML=list.length?list.map(r=>`<article class="room"><div class="room-img" style="background-image:url('${imgs[r.roomType]||imgs.DELUXE}')"><span class="badge ${r.available?"":"off"}">${r.available?"AVAILABLE":"UNAVAILABLE"}</span><span class="room-no">Room ${esc(r.roomNumber)}</span></div><div class="room-body"><h3>${esc(r.roomType)} Room</h3><div class="meta">Sleeps ${esc(r.capacity)} guest${r.capacity>1?"s":""} · Free Wi-Fi · Breakfast<br>Comfortable bedding &amp; ensuite bath</div><div class="price"><div><b>${money(r.pricePerNight)}</b> <span>/ night</span></div><button class="book-btn" onclick="bookRoom(${r.id})">Book</button></div></div></article>`).join(""):"<div class='empty'>No rooms match your search.</div>";
+$("bookingRoom").innerHTML=rooms.map(r=>`<option value="${r.id}">Room ${esc(r.roomNumber)} — ${esc(r.roomType)} (${money(r.pricePerNight)})</option>`).join("")}
+function renderGuests(){$("guestList").innerHTML=guests.length?guests.map(g=>`<div class="item"><div><h3>${esc(g.name)}</h3><div class="meta">${esc(g.email)} · ${esc(g.phone)}</div></div><span class="badge" style="position:static">Guest #${g.id}</span></div>`).join(""):"<div class='empty'>No guests yet. Add your first guest.</div>";
+$("bookingGuest").innerHTML=guests.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}
+function renderBookings(){$("bookingList").innerHTML=bookings.length?bookings.map(b=>`<div class="item"><div><h3>Booking #${b.id} — Room ${esc(b.room?.roomNumber??b.roomId??"")}</h3><div class="meta">${esc(b.guest?.name??"")} · ${esc(b.checkInDate)} → ${esc(b.checkOutDate)} · ${esc(b.numberOfGuests)} guest(s)</div></div><div style="text-align:right"><b>${money(b.totalPrice)}</b><div class="meta">${esc(b.status||"CONFIRMED")}</div></div></div>`).join(""):"<div class='empty'>No bookings yet. Create the first reservation.</div>"}
+function bookRoom(id){switchTab("bookings");$("bookingRoom").value=id;window.scrollTo({top:420,behavior:"smooth"})}
+function switchTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));["rooms","guests","bookings"].forEach(n=>$(\"tab-\"+n).classList.toggle("hidden",n!==name))}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+["search","filterType","filterAvail"].forEach(id=>$(id).addEventListener("input",renderRooms));
+async function load(){try{[rooms,guests,bookings]=await Promise.all([api("/rooms"),api("/guests"),api("/bookings")]);
+$("dot").classList.add("on");$("apiStatus").textContent="API connected — /api";stats();renderRooms();renderGuests();renderBookings();
+}catch(e){$("apiStatus").textContent="API unavailable";$("roomGrid").innerHTML="<div class='empty'>Could not load rooms. Please refresh in a moment.</div>";toast(e.message)}}
+$("roomForm").onsubmit=async e=>{e.preventDefault();try{await api("/rooms",{method:"POST",body:JSON.stringify({roomNumber:$("roomNumber").value,roomType:$("roomType").value,pricePerNight:Number($("price").value),capacity:Number($("capacity").value),available:true})});e.target.reset();toast("Room added successfully");load()}catch(err){toast(err.message)}};
+$("guestForm").onsubmit=async e=>{e.preventDefault();try{await api("/guests",{method:"POST",body:JSON.stringify({name:$("guestName").value,email:$("guestEmail").value,phone:$("guestPhone").value})});e.target.reset();toast("Guest added successfully");load()}catch(err){toast(err.message)}};
+$("bookingForm").onsubmit=async e=>{e.preventDefault();try{await api("/bookings",{method:"POST",body:JSON.stringify({roomId:Number($("bookingRoom").value),guestId:Number($("bookingGuest").value),checkInDate:$("checkIn").value,checkOutDate:$("checkOut").value,numberOfGuests:Number($("numGuests").value)})});toast("Booking created successfully");load()}catch(err){toast(err.message)}};
+load();
 </script>
-
 </body>
 </html>
