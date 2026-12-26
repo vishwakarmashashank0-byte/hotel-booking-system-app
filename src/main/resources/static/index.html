@@ -76,7 +76,6 @@ footer{text-align:center;color:var(--muted);padding:0 20px 42px;font-size:13px}
 <button class="tab" data-tab="guests">Guests</button>
 <button class="tab" data-tab="bookings">Bookings</button>
 </nav>
-
 <section id="tab-rooms">
 <div class="toolbar"><input id="search" placeholder="Search room number or type…"><select id="filterType"><option value="">All room types</option><option>SINGLE</option><option>DOUBLE</option><option>DELUXE</option><option>SUITE</option></select><select id="filterAvail"><option value="">Any availability</option><option value="true">Available</option><option value="false">Unavailable</option></select></div>
 <div class="layout">
@@ -88,7 +87,6 @@ footer{text-align:center;color:var(--muted);padding:0 20px 42px;font-size:13px}
 <button class="btn">+ Add Room</button></form>
 <div class="grid" id="roomGrid"><div class="empty">Loading rooms…</div></div>
 </div></section>
-
 <section id="tab-guests" class="hidden"><div class="layout">
 <form class="panel" id="guestForm"><h2>Add a guest</h2><p>Register a guest for future stays.</p>
 <label>Full name</label><input id="guestName" required placeholder="Guest name">
@@ -96,7 +94,6 @@ footer{text-align:center;color:var(--muted);padding:0 20px 42px;font-size:13px}
 <label>Phone</label><input id="guestPhone" required placeholder="+91 …">
 <button class="btn">+ Add Guest</button></form>
 <div class="list" id="guestList"></div></div></section>
-
 <section id="tab-bookings" class="hidden"><div class="layout">
 <form class="panel" id="bookingForm"><h2>New booking</h2><p>Reserve a room for a guest.</p>
 <label>Room</label><select id="bookingRoom" required></select>
@@ -110,32 +107,114 @@ footer{text-align:center;color:var(--muted);padding:0 20px 42px;font-size:13px}
 <footer>The Grand Stay · Connected to Spring Boot API · HTML · CSS · JS</footer>
 <div class="toast" id="toast"></div>
 <script>
-const API_BASE="/api";
-let rooms=[],guests=[],bookings=[];
-const $=id=>document.getElementById(id);
-const money=n=>"₹"+Number(n||0).toLocaleString("en-IN");
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const imgs={SINGLE:"https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80",DOUBLE:"https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80",DELUXE:"https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80",SUITE:"https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80"};
-function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3400)}
-async function api(path,opts={}){const r=await fetch(API_BASE+path,{headers:{"Content-Type":"application/json"},...opts});if(!r.ok){let m="Request failed ("+r.status+")";try{const j=await r.json();m=j.message||j.error||m}catch(e){}throw new Error(m)}return r.status===204?null:r.json()}
-function stats(){$("stRooms").textContent=rooms.length;$("stAvail").textContent=rooms.filter(r=>r.available).length;$("stGuests").textContent=guests.length;$("stBookings").textContent=bookings.length}
-function renderRooms(){const q=$("search").value.toLowerCase(),t=$("filterType").value,a=$("filterAvail").value;
-const list=rooms.filter(r=>(!q||String(r.roomNumber).toLowerCase().includes(q)||String(r.roomType).toLowerCase().includes(q))&&(!t||r.roomType===t)&&(!a||String(r.available)===a));
-$("roomGrid").innerHTML=list.length?list.map(r=>`<article class="room"><div class="room-img" style="background-image:url('${imgs[r.roomType]||imgs.DELUXE}')"><span class="badge ${r.available?"":"off"}">${r.available?"AVAILABLE":"UNAVAILABLE"}</span><span class="room-no">Room ${esc(r.roomNumber)}</span></div><div class="room-body"><h3>${esc(r.roomType)} Room</h3><div class="meta">Sleeps ${esc(r.capacity)} guest${r.capacity>1?"s":""} · Free Wi-Fi · Breakfast<br>Comfortable bedding &amp; ensuite bath</div><div class="price"><div><b>${money(r.pricePerNight)}</b> <span>/ night</span></div><button class="book-btn" onclick="bookRoom(${r.id})">Book</button></div></div></article>`).join(""):"<div class='empty'>No rooms match your search.</div>";
-$("bookingRoom").innerHTML=rooms.map(r=>`<option value="${r.id}">Room ${esc(r.roomNumber)} — ${esc(r.roomType)} (${money(r.pricePerNight)})</option>`).join("")}
-function renderGuests(){$("guestList").innerHTML=guests.length?guests.map(g=>`<div class="item"><div><h3>${esc(g.name)}</h3><div class="meta">${esc(g.email)} · ${esc(g.phone)}</div></div><span class="badge" style="position:static">Guest #${g.id}</span></div>`).join(""):"<div class='empty'>No guests yet. Add your first guest.</div>";
-$("bookingGuest").innerHTML=guests.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join("")}
-function renderBookings(){$("bookingList").innerHTML=bookings.length?bookings.map(b=>`<div class="item"><div><h3>Booking #${b.id} — Room ${esc(b.room?.roomNumber??b.roomId??"")}</h3><div class="meta">${esc(b.guest?.name??"")} · ${esc(b.checkInDate)} → ${esc(b.checkOutDate)} · ${esc(b.numberOfGuests)} guest(s)</div></div><div style="text-align:right"><b>${money(b.totalPrice)}</b><div class="meta">${esc(b.status||"CONFIRMED")}</div></div></div>`).join(""):"<div class='empty'>No bookings yet. Create the first reservation.</div>"}
-function bookRoom(id){switchTab("bookings");$("bookingRoom").value=id;window.scrollTo({top:420,behavior:"smooth"})}
-function switchTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));["rooms","guests","bookings"].forEach(n=>$(\"tab-\"+n).classList.toggle("hidden",n!==name))}
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-["search","filterType","filterAvail"].forEach(id=>$(id).addEventListener("input",renderRooms));
-async function load(){try{[rooms,guests,bookings]=await Promise.all([api("/rooms"),api("/guests"),api("/bookings")]);
-$("dot").classList.add("on");$("apiStatus").textContent="API connected — /api";stats();renderRooms();renderGuests();renderBookings();
-}catch(e){$("apiStatus").textContent="API unavailable";$("roomGrid").innerHTML="<div class='empty'>Could not load rooms. Please refresh in a moment.</div>";toast(e.message)}}
-$("roomForm").onsubmit=async e=>{e.preventDefault();try{await api("/rooms",{method:"POST",body:JSON.stringify({roomNumber:$("roomNumber").value,roomType:$("roomType").value,pricePerNight:Number($("price").value),capacity:Number($("capacity").value),available:true})});e.target.reset();toast("Room added successfully");load()}catch(err){toast(err.message)}};
-$("guestForm").onsubmit=async e=>{e.preventDefault();try{await api("/guests",{method:"POST",body:JSON.stringify({name:$("guestName").value,email:$("guestEmail").value,phone:$("guestPhone").value})});e.target.reset();toast("Guest added successfully");load()}catch(err){toast(err.message)}};
-$("bookingForm").onsubmit=async e=>{e.preventDefault();try{await api("/bookings",{method:"POST",body:JSON.stringify({roomId:Number($("bookingRoom").value),guestId:Number($("bookingGuest").value),checkInDate:$("checkIn").value,checkOutDate:$("checkOut").value,numberOfGuests:Number($("numGuests").value)})});toast("Booking created successfully");load()}catch(err){toast(err.message)}};
+var API_BASE = '/api';
+var rooms = [], guests = [], bookings = [];
+function el(id) { return document.getElementById(id); }
+function money(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+var imgs = {
+  SINGLE: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80',
+  DOUBLE: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80',
+  DELUXE: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80',
+  SUITE: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80'
+};
+function toast(msg) { var t = el('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 3400); }
+function api(path, opts) {
+  opts = opts || {};
+  opts.headers = { 'Content-Type': 'application/json' };
+  return fetch(API_BASE + path, opts).then(function(r) {
+    if (!r.ok) { throw new Error('Request failed (' + r.status + ')'); }
+    return r.status === 204 ? null : r.json();
+  });
+}
+function stats() {
+  el('stRooms').textContent = rooms.length;
+  el('stAvail').textContent = rooms.filter(function(r){ return r.available; }).length;
+  el('stGuests').textContent = guests.length;
+  el('stBookings').textContent = bookings.length;
+}
+function renderRooms() {
+  var q = el('search').value.toLowerCase();
+  var t = el('filterType').value;
+  var a = el('filterAvail').value;
+  var list = rooms.filter(function(r) {
+    return (!q || String(r.roomNumber).toLowerCase().indexOf(q) >= 0 || String(r.roomType).toLowerCase().indexOf(q) >= 0)
+      && (!t || r.roomType === t) && (!a || String(r.available) === a);
+  });
+  if (!list.length) { el('roomGrid').innerHTML = '<div class="empty">No rooms match your search.</div>'; }
+  else {
+    el('roomGrid').innerHTML = list.map(function(r) {
+      var img = imgs[r.roomType] || imgs.DELUXE;
+      return '<article class="room"><div class="room-img" style="background-image:url(' + img + ')">'
+        + '<span class="badge' + (r.available ? '' : ' off') + '">' + (r.available ? 'AVAILABLE' : 'UNAVAILABLE') + '</span>'
+        + '<span class="room-no">Room ' + esc(r.roomNumber) + '</span></div>'
+        + '<div class="room-body"><h3>' + esc(r.roomType) + ' Room</h3>'
+        + '<div class="meta">Sleeps ' + esc(r.capacity) + ' guest(s) · Free Wi-Fi · Breakfast<br>Comfortable bedding and ensuite bath</div>'
+        + '<div class="price"><div><b>' + money(r.pricePerNight) + '</b> <span>/ night</span></div>'
+        + '<button class="book-btn" onclick="bookRoom(' + r.id + ')">Book</button></div></div></article>';
+    }).join('');
+  }
+  el('bookingRoom').innerHTML = rooms.map(function(r) {
+    return '<option value="' + r.id + '">Room ' + esc(r.roomNumber) + ' — ' + esc(r.roomType) + ' (' + money(r.pricePerNight) + ')</option>';
+  }).join('');
+}
+function renderGuests() {
+  el('guestList').innerHTML = guests.length ? guests.map(function(g) {
+    return '<div class="item"><div><h3>' + esc(g.name) + '</h3><div class="meta">' + esc(g.email) + ' · ' + esc(g.phone) + '</div></div><span class="badge" style="position:static">Guest #' + g.id + '</span></div>';
+  }).join('') : '<div class="empty">No guests yet. Add your first guest.</div>';
+  el('bookingGuest').innerHTML = guests.map(function(g) {
+    return '<option value="' + g.id + '">' + esc(g.name) + '</option>';
+  }).join('');
+}
+function renderBookings() {
+  el('bookingList').innerHTML = bookings.length ? bookings.map(function(b) {
+    var roomNo = b.room ? b.room.roomNumber : '';
+    var guestName = b.guest ? b.guest.name : '';
+    var total = b.totalAmount != null ? b.totalAmount : b.totalPrice;
+    return '<div class="item"><div><h3>Booking #' + b.id + ' — Room ' + esc(roomNo) + '</h3>'
+      + '<div class="meta">' + esc(guestName) + ' · ' + esc(b.checkInDate) + ' to ' + esc(b.checkOutDate) + ' · ' + esc(b.numberOfGuests) + ' guest(s)</div></div>'
+      + '<div style="text-align:right"><b>' + money(total) + '</b><div class="meta">' + esc(b.status || 'CONFIRMED') + '</div></div></div>';
+  }).join('') : '<div class="empty">No bookings yet. Create the first reservation.</div>';
+}
+function bookRoom(id) { switchTab('bookings'); el('bookingRoom').value = id; window.scrollTo({ top: 420, behavior: 'smooth' }); }
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === name); });
+  ['rooms', 'guests', 'bookings'].forEach(function(n) {
+    document.getElementById('tab-' + n).classList.toggle('hidden', n !== name);
+  });
+}
+document.querySelectorAll('.tab').forEach(function(b) { b.onclick = function() { switchTab(b.dataset.tab); }; });
+['search', 'filterType', 'filterAvail'].forEach(function(id) { el(id).addEventListener('input', renderRooms); });
+function load() {
+  return Promise.all([api('/rooms'), api('/guests'), api('/bookings')]).then(function(data) {
+    rooms = data[0]; guests = data[1]; bookings = data[2];
+    el('dot').classList.add('on');
+    el('apiStatus').textContent = 'API connected — /api';
+    stats(); renderRooms(); renderGuests(); renderBookings();
+  }).catch(function(e) {
+    el('apiStatus').textContent = 'API unavailable';
+    el('roomGrid').innerHTML = '<div class="empty">Could not load rooms. Please refresh in a moment.</div>';
+    toast(e.message);
+  });
+}
+el('roomForm').onsubmit = function(e) {
+  e.preventDefault();
+  api('/rooms', { method: 'POST', body: JSON.stringify({ roomNumber: el('roomNumber').value, roomType: el('roomType').value, pricePerNight: Number(el('price').value), capacity: Number(el('capacity').value), available: true }) })
+    .then(function() { e.target.reset(); toast('Room added successfully'); load(); })
+    .catch(function(err) { toast(err.message); });
+};
+el('guestForm').onsubmit = function(e) {
+  e.preventDefault();
+  api('/guests', { method: 'POST', body: JSON.stringify({ name: el('guestName').value, email: el('guestEmail').value, phone: el('guestPhone').value }) })
+    .then(function() { e.target.reset(); toast('Guest added successfully'); load(); })
+    .catch(function(err) { toast(err.message); });
+};
+el('bookingForm').onsubmit = function(e) {
+  e.preventDefault();
+  api('/bookings', { method: 'POST', body: JSON.stringify({ roomId: Number(el('bookingRoom').value), guestId: Number(el('bookingGuest').value), checkInDate: el('checkIn').value, checkOutDate: el('checkOut').value, numberOfGuests: Number(el('numGuests').value) }) })
+    .then(function() { toast('Booking created successfully'); load(); })
+    .catch(function(err) { toast(err.message); });
+};
 load();
 </script>
 </body>
